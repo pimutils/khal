@@ -34,6 +34,8 @@ unreleased
 * FIX parsing dates without a year (e.g. ``khal new 17.03.``) no longer
   triggers a ``DeprecationWarning`` on Python 3.13+ and works with Python
   3.15, where such parsing raises an error
+* FIX date and time fields wrapping in ikhal when their formats contain wide
+  characters, such as Japanese year, month, and day markers
 
 0.14.1
 ======
