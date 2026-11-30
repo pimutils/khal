@@ -527,6 +527,23 @@ def test_list_json(runner):
     assert result.output.startswith(expected)
 
 
+@pytest.mark.parametrize("json_field", ["attendees", "all"])
+@pytest.mark.parametrize(
+    "attendees",
+    [(), ("alice@example.com",), ("alice@example.com", "bob@example.com")],
+)
+def test_list_json_attendees(runner, json_field, attendees):
+    runner = runner()
+    attendee_lines = "".join(f"ATTENDEE:mailto:{address}\n" for address in attendees)
+    event = _get_text("event_dt_simple").replace("END:VEVENT", attendee_lines + "END:VEVENT")
+    runner.calendars["one"].join("attendees.ics").write(event)
+
+    result = runner.invoke(main_khal, ["list", "--json", json_field, "09.04.2014", "1d"])
+
+    assert not result.exception
+    assert json.loads(result.output)[0]["attendees"] == ", ".join(attendees)
+
+
 def test_list_alarms(runner):
     runner = runner(days=2)
     now = dt.datetime.now().strftime("%d.%m.%Y")
