@@ -254,6 +254,7 @@ CONTENT_ATTRIBUTES = [
     "alarms-list",
     "title",
     "organizer",
+    "attendees",
     "description",
     "location",
     "all-day",

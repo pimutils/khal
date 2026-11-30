@@ -232,7 +232,7 @@ Several options are common to almost all of :program:`khal`'s commands
            calendar-color, start-style, to-style, end-style,
            start-end-time-style, end-necessary, end-necessary-long,
            status, cancelled, organizer, url, duration, duration-full,
-           repeat-pattern, all-day, categories
+           repeat-pattern, all-day, categories, attendees
 
 
    Note that `calendar-color` will be the actual color name rather than the ANSI color code,
