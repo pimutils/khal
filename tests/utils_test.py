@@ -23,20 +23,6 @@ calendarline = (
 )
 
 
-def test_last_reset():
-    assert utils.find_last_reset(weekheader) == (31, 35, "\x1b[0m")
-    assert utils.find_last_reset(today_line) == (13, 17, "\x1b[0m")
-    assert utils.find_last_reset(calendarline) == (99, 103, "\x1b[0m")
-    assert utils.find_last_reset("Hello World") == (-2, -1, "")
-
-
-def test_last_sgr():
-    assert utils.find_last_sgr(weekheader) == (0, 4, "\x1b[1m")
-    assert utils.find_last_sgr(today_line) == (0, 4, "\x1b[1m")
-    assert utils.find_last_sgr(calendarline) == (92, 97, "\x1b[32m")
-    assert utils.find_last_sgr("Hello World") == (-2, -1, "")
-
-
 def test_find_unmatched_sgr():
     assert utils.find_unmatched_sgr(weekheader) is None
     assert utils.find_unmatched_sgr(today_line) is None
@@ -45,6 +31,8 @@ def test_find_unmatched_sgr():
     assert utils.find_unmatched_sgr("\x1b[31mHello\x1b[0m \x1b[32mWorld") == "\x1b[32m"
     assert utils.find_unmatched_sgr("foo\x1b[1;31mbar") == "\x1b[1;31m"
     assert utils.find_unmatched_sgr("\x1b[0mfoo\x1b[1;31m") == "\x1b[1;31m"
+    assert utils.find_unmatched_sgr("\x1b[31m\x1b[1mfoo") == "\x1b[31m\x1b[1m"
+    assert utils.find_unmatched_sgr("\x1b[31mfoo\x1b[0m\x1b[1mbar") == "\x1b[1m"
 
 
 def test_color_wrap():
@@ -74,6 +62,16 @@ def test_color_wrap_256():
     ]
 
     assert utils.color_wrap(text, 30) == expected
+
+
+def test_color_wrap_stacked_sgr():
+    text = "\x1b[38;2;17;255;0m\x1b[1mLorem ipsum dolor sit amet\x1b[0m"
+    expected = [
+        "\x1b[38;2;17;255;0m\x1b[1mLorem ipsum\x1b[0m",
+        "\x1b[38;2;17;255;0m\x1b[1mdolor sit amet\x1b[0m",
+    ]
+
+    assert utils.color_wrap(text, 35) == expected
 
 
 def test_color_wrap_multiple_colors_and_tabs():

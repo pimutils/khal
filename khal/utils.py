@@ -50,7 +50,6 @@ def generate_random_uid() -> str:
 
 RESET = "\x1b[0m"
 
-ansi_reset = re.compile(r"\x1b\[0m")
 ansi_sgr = re.compile(
     r"\x1b\["
     "(?!0m)"  # negative lookahead, don't match 0m
@@ -59,31 +58,9 @@ ansi_sgr = re.compile(
 )
 
 
-def find_last_reset(string: str) -> tuple[int, int, str]:
-    last = None
-    for m in re.finditer(ansi_reset, string):
-        last = m
-    if last is None:
-        return -2, -1, ""
-    return last.start(), last.end(), last.group(0)
-
-
-def find_last_sgr(string: str) -> tuple[int, int, str]:
-    last = None
-    for m in re.finditer(ansi_sgr, string):
-        last = m
-    if last is None:
-        return -2, -1, ""
-    return last.start(), last.end(), last.group(0)
-
-
 def find_unmatched_sgr(string: str) -> str | None:
-    reset_pos, _, _ = find_last_reset(string)
-    sgr_pos, _, sgr = find_last_sgr(string)
-    if sgr_pos > reset_pos:
-        return sgr
-    else:
-        return None
+    after_reset = string.rpartition(RESET)[2]
+    return "".join(m.group(0) for m in re.finditer(ansi_sgr, after_reset)) or None
 
 
 def color_wrap(text: str, width: int = 70) -> list[str]:

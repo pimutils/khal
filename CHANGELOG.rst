@@ -11,6 +11,8 @@ may want to subscribe to `GitHub's tag feed
 ======
 unreleased
 * FIX search matches text across folded lines in iCalendar files
+* FIX wrapped lines of an event keep all of its styles, e.g. both
+  ``{calendar-color}`` and ``{bold}``, instead of only the last one
 * FIX align weekday headings in ikhal for locales with single-letter weekday
   abbreviations, such as Hungarian
 * FIX place ``monthdisplay`` in the ``[view]`` section of the sample configuration
