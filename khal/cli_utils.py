@@ -188,7 +188,8 @@ def build_collection(conf, selection):
         logger.fatal(error)
         sys.exit(1)
 
-    collection._default_calendar_name = conf["default"]["default_calendar"]
+    if conf["default"]["default_calendar"] in collection.names:
+        collection._default_calendar_name = conf["default"]["default_calendar"]
     return collection
 
 
