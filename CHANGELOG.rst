@@ -10,6 +10,8 @@ may want to subscribe to `GitHub's tag feed
 0.14.2
 ======
 unreleased
+* FIX creating events in ikhal when the configured default calendar is excluded
+  by ``-a`` or ``-d`` uses a selected writable calendar instead of crashing
 * FIX search matches text across folded lines in iCalendar files
 * FIX align weekday headings in ikhal for locales with single-letter weekday
   abbreviations, such as Hungarian

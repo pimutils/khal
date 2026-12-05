@@ -10,6 +10,8 @@ from click.testing import CliRunner
 from freezegun import freeze_time
 
 from khal.cli import main_ikhal, main_khal
+from khal.cli_utils import build_collection
+from khal.settings import get_config
 from khal.utils import CONTENT_ATTRIBUTES
 
 from .utils import _get_ics_filepath, _get_text
@@ -126,6 +128,41 @@ print_new = {print_new}
 [sqlite]
 path = {dbpath}
 """
+
+
+@pytest.mark.parametrize(
+    ("selection", "readonly", "expected_default", "expected_calendar"),
+    [
+        (None, None, "one", "one"),
+        ({"one", "two"}, None, "one", "one"),
+        ({"two"}, None, None, "two"),
+        ({"two", "three"}, "two", None, "three"),
+    ],
+)
+def test_new_event_with_filtered_calendars(
+    runner, selection, readonly, expected_default, expected_calendar
+):
+    runner = runner()
+    conf = get_config(str(runner.config_file))
+    if readonly is not None:
+        conf["calendars"][readonly]["readonly"] = True
+    collection = build_collection(conf, selection)
+    assert collection.default_calendar_name == expected_default
+
+    start = dt.datetime(2026, 12, 5, 10)
+    event = collection.create_event_from_dict(
+        {
+            "dtstart": start,
+            "dtend": start + dt.timedelta(hours=1),
+            "summary": "Selected calendar",
+            "timezone": conf["locale"]["default_timezone"],
+        }
+    )
+    assert event.calendar == expected_calendar
+    collection.insert(event)
+    assert [saved.calendar for saved in collection.get_events_on(start.date())] == [
+        expected_calendar
+    ]
 
 
 def test_direct_modification(runner):
