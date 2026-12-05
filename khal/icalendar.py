@@ -108,6 +108,7 @@ def new_vevent(
     until=None,
     alarms: str | None = None,
     url: str | None = None,
+    every: int = 1,
 ) -> icalendar.Event:
     """create a new event
 
@@ -145,7 +146,7 @@ def new_vevent(
     if url:
         event.add("url", icalendar.vUri(url))
     if repeat and repeat != "none":
-        rrule = rrulefstr(repeat, until, locale, getattr(dtstart, "tzinfo", None))
+        rrule = rrulefstr(repeat, until, locale, getattr(dtstart, "tzinfo", None), every)
         event.add("rrule", rrule)
     if alarms:
         for alarm in str2alarm(alarms, description or ""):

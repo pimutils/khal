@@ -58,6 +58,7 @@ class RRuleMapType(RRuleMapBase, total=False):
     # TODO remove if either `NotRequired` is supported by mypy or the oldest
     # python we support is 3.11 (see PEP 655)
     until: dt.datetime
+    interval: int
 
 
 class EventCreationTypes(TypedDict):
@@ -70,6 +71,7 @@ class EventCreationTypes(TypedDict):
     categories: str | list[str] | None
     repeat: str | None
     until: str
+    every: int
     alarms: str
     timezone: pytz.BaseTzInfo
     url: str
