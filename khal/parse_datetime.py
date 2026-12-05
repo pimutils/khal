@@ -451,9 +451,12 @@ def rrulefstr(
     until: str,
     locale: LocaleConfiguration,
     timezone: dt.tzinfo | None,
+    interval: int = 1,
 ) -> RRuleMapType:
     if repeat in ["daily", "weekly", "monthly", "yearly"]:
         rrule_settings: RRuleMapType = {"freq": repeat}
+        if interval != 1:
+            rrule_settings["interval"] = interval
         if until:
             until_dt, _ = guessdatetimefstr(until.split(" "), locale)
             if timezone:

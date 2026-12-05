@@ -210,6 +210,14 @@ def klist(
 @click.option("--location", "-l", help=("The location of the new event."))
 @click.option("--categories", "-g", help=("The categories of the new event, comma separated."))
 @click.option("--repeat", "-r", help=("Repeat event: daily, weekly, monthly or yearly."))
+@click.option(
+    "--every",
+    "-e",
+    type=click.IntRange(min=1),
+    default=1,
+    show_default=True,
+    help="Repeat every N units of --repeat (e.g. -r weekly -e 2 for every two weeks).",
+)
 @click.option("--until", "-u", help=("Stop an event repeating on this date."))
 @click.option("--format", "-f", help=("The format to print the event."))
 @click.option("--json", help=("Fields to output in json"), multiple=True)
@@ -220,7 +228,19 @@ def klist(
 )
 @click.pass_context
 def new(
-    ctx, calendar, info, location, categories, repeat, until, alarms, url, format, json, interactive
+    ctx,
+    calendar,
+    info,
+    location,
+    categories,
+    repeat,
+    every,
+    until,
+    alarms,
+    url,
+    format,
+    json,
+    interactive,
 ):
     """Create a new event from arguments.
 
@@ -230,6 +250,8 @@ def new(
     assumed to be the event's summary, if two colons (::) are present,
     everything behind them is taken as the event's description.
     """
+    if every != 1 and not repeat:
+        raise click.UsageError("--every requires --repeat.")
     if not info and not interactive:
         raise click.BadParameter("no details provided, did you mean to use --interactive/-i?")
 
@@ -267,6 +289,7 @@ def new(
             url=url,
             format=format,
             json=json,
+            every=every,
         )
     except FatalError as error:
         logger.debug(error, exc_info=True)

@@ -349,6 +349,7 @@ def new_interactive(
     json=None,
     env=None,
     url=None,
+    every=1,
 ):
     info: EventCreationTypes
     try:
@@ -408,6 +409,7 @@ def new_interactive(
             "categories": categories,
             "repeat": repeat,
             "until": until,
+            "every": every,
             "alarms": alarms,
             "url": url,
         }
@@ -442,6 +444,7 @@ def new_from_string(
     format=None,
     json=None,
     env=None,
+    every=1,
 ):
     """construct a new event from a string and add it"""
     info = parse_datetime.eventinfofstr(
@@ -462,6 +465,7 @@ def new_from_string(
             "categories": categories,
             "repeat": repeat,
             "until": until,
+            "every": every,
             "alarms": alarms,
             "url": url,
         }

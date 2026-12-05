@@ -1109,6 +1109,33 @@ def test_edit_invalid_alarm_prompts_again(runner, invalid):
     assert "TRIGGER:-PT30M" in event.read()
 
 
+@pytest.mark.parametrize(
+    ("options", "rrule"),
+    [([], "FREQ=WEEKLY"), (["-e", "2"], "FREQ=WEEKLY;INTERVAL=2")],
+)
+def test_new_repeat_interval(runner, options, rrule):
+    runner = runner()
+    result = runner.invoke(main_khal, ["new", "-r", "weekly", *options, "13.03.2016", "Meeting"])
+    assert result.exit_code == 0, result.output
+    (event,) = runner.calendars["one"].listdir("*.ics")
+    assert f"RRULE:{rrule}" in event.read().splitlines()
+
+
+@pytest.mark.parametrize(
+    ("options", "message"),
+    [
+        (["-r", "weekly", "--every", "0"], "Invalid value"),
+        (["--every", "2"], "--every requires --repeat"),
+    ],
+)
+def test_new_invalid_repeat_interval(runner, options, message):
+    runner = runner()
+    result = runner.invoke(main_khal, ["new", *options, "13.03.2016", "Meeting"])
+    assert result.exit_code == 2
+    assert message in result.output
+    assert not runner.calendars["one"].listdir("*.ics")
+
+
 def test_new_interactive_invalid_alarm_does_not_lose_session(runner):
     runner = runner()
 

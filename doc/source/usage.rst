@@ -485,6 +485,9 @@ Options
   Valid values for *RRULE* are `daily`, `weekly`, `monthly`
   and `yearly`
 
+* **-e, --every=N** repeat every N units of the selected frequency. For example,
+  use ``-r weekly -e 2`` for an event that repeats every two weeks. The default is 1.
+
 * **-u, --until=UNTIL** specify until when a recurring event should run
 
 * **--url** specify the URL element of the event
