@@ -34,6 +34,9 @@ unreleased
 * FIX parsing dates without a year (e.g. ``khal new 17.03.``) no longer
   triggers a ``DeprecationWarning`` on Python 3.13+ and works with Python
   3.15, where such parsing raises an error
+* FIX the UNTIL of a recurring event now has the same value type as DTSTART
+  (date or date-time), as RFC 5545 requires, after changing the start date or
+  the allday setting in ikhal, and for allday events created with ``khal new``
 
 0.14.1
 ======

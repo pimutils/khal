@@ -146,6 +146,10 @@ def new_vevent(
         event.add("url", icalendar.vUri(url))
     if repeat and repeat != "none":
         rrule = rrulefstr(repeat, until, locale, getattr(dtstart, "tzinfo", None))
+        rrule_until = rrule.get("until")
+        if allday and isinstance(rrule_until, dt.datetime):
+            # UNTIL must have the same value type as DTSTART (RFC 5545)
+            rrule["until"] = rrule_until.date()
         event.add("rrule", rrule)
     if alarms:
         for alarm in str2alarm(alarms, description or ""):

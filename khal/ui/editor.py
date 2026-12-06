@@ -526,7 +526,7 @@ class EventEditor(urwid.WidgetWrap):
 
     def start_datechange(self, date):
         self.pane.eventscolumn.original_widget.set_focus_date(date)
-        self.recurrenceeditor.update_startdt(date)
+        self.recurrenceeditor.update_startdt(self.startendeditor.startdt)
 
     def end_datechange(self, date):
         self.pane.eventscolumn.original_widget.set_focus_date(date)
@@ -536,6 +536,11 @@ class EventEditor(urwid.WidgetWrap):
 
         :params allday: True if the event is now an allday event, False if it isn't
         """
+        # the recurrence editor needs the new start type, so that UNTIL gets
+        # the same value type as DTSTART (RFC 5545)
+        if hasattr(self, "recurrenceeditor"):
+            self.recurrenceeditor.update_startdt(self.startendeditor.startdt)
+
         # test if self.alarmseditor exists
         if not hasattr(self, "alarmseditor"):
             return
