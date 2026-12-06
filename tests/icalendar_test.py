@@ -58,6 +58,21 @@ def test_new_vevent():
         )
 
 
+def test_new_vevent_allday_until_is_date():
+    """UNTIL must have the same value type as DTSTART (RFC 5545), #1522"""
+    vevent = new_vevent(
+        LOCALE_BERLIN,
+        dt.date(2022, 7, 2),
+        dt.date(2022, 7, 3),
+        "An Event",
+        allday=True,
+        repeat="weekly",
+        until="31.07.2022",
+    )
+    assert vevent["RRULE"]["UNTIL"] == dt.date(2022, 7, 31)
+    assert b"RRULE:FREQ=WEEKLY;UNTIL=20220731\r\n" in vevent.to_ical()
+
+
 def test_split_ics():
     cal = _get_text("cal_lots_of_timezones")
     vevents = split_ics(cal)

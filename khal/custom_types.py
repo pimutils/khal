@@ -57,7 +57,7 @@ class RRuleMapType(RRuleMapBase, total=False):
     # not required keys go in here
     # TODO remove if either `NotRequired` is supported by mypy or the oldest
     # python we support is 3.11 (see PEP 655)
-    until: dt.datetime
+    until: dt.date
 
 
 class EventCreationTypes(TypedDict):
