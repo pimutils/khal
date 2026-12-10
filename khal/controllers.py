@@ -753,13 +753,53 @@ def import_event(vevent, collection, locale, batch, format=None, env=None):
     if batch or confirm(f"Do you want to import this event into `{calendar_name}`?"):
         try:
             collection.insert(Item(vevent), collection=calendar_name)
-        except DuplicateUid:
+        except DuplicateUid as error:
             if batch or confirm(
                 "An event with the same UID already exists. Do you want to update it?"
             ):
+                existing_href = error.args[0] if error.args else None
+                if existing_href and _only_overrides(vevent):
+                    # only some instances of the series changed (e.g. a METHOD:CANCEL
+                    # for one occurrence): keep the series and swap those instances
+                    existing = collection.get_ics(existing_href, calendar_name)
+                    vevent = _merge_overrides(existing, vevent)
                 collection.force_update(Item(vevent), collection=calendar_name)
             else:
                 logger.warning(f"Not importing event with UID `{event.uid}`")
+
+
+def _only_overrides(ics: str) -> bool:
+    """whether every VEVENT in `ics` is a recurrence instance (has a RECURRENCE-ID)"""
+    vevents = [item for item in cal_from_ics(ics).walk() if item.name == "VEVENT"]
+    return bool(vevents) and all("RECURRENCE-ID" in item for item in vevents)
+
+
+def _merge_overrides(existing_ics: str, overrides_ics: str) -> str:
+    """add the recurrence instances in `overrides_ics` to the event in `existing_ics`
+
+    instances already present with the same RECURRENCE-ID are replaced, the
+    master event and all other instances are kept
+    """
+    existing = cal_from_ics(existing_ics)
+    overrides = cal_from_ics(overrides_ics)
+    new_vevents = [item for item in overrides.subcomponents if item.name == "VEVENT"]
+    new_rec_ids = [item["RECURRENCE-ID"].dt for item in new_vevents]
+    tzids = {item["TZID"] for item in existing.subcomponents if item.name == "VTIMEZONE"}
+
+    kept = [
+        item
+        for item in existing.subcomponents
+        if not (
+            item.name == "VEVENT"
+            and item.get("RECURRENCE-ID")
+            and item["RECURRENCE-ID"].dt in new_rec_ids
+        )
+    ]
+    for item in overrides.subcomponents:
+        if item.name == "VTIMEZONE" and item["TZID"] not in tzids:
+            kept.insert(0, item)
+    existing.subcomponents = kept + new_vevents
+    return existing.to_ical().decode("utf-8")
 
 
 def print_ics(conf, name, ics, format):
