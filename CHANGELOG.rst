@@ -10,6 +10,9 @@ may want to subscribe to `GitHub's tag feed
 0.14.2
 ======
 unreleased
+* FIX ``khal import`` of a single cancelled or changed instance of a recurring
+  event (an ``.ics`` with only a ``RECURRENCE-ID`` event, e.g. a ``METHOD:CANCEL``
+  invitation) replaced the whole series; it now updates just that instance
 * FIX search matches text across folded lines in iCalendar files
 * FIX align weekday headings in ikhal for locales with single-letter weekday
   abbreviations, such as Hungarian

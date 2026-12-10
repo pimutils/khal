@@ -128,6 +128,30 @@ class TestImport:
             ev.start_local for ev in events
         ]
 
+    def test_import_cancel_one_instance(self, coll_vdirs):
+        """importing a cancellation of one instance keeps the rest of the series (#1466)"""
+        coll, _vdirs = coll_vdirs
+        view = {"event_format": "{title}"}
+        conf = {"locale": utils.LOCALE_BERLIN, "view": view}
+        start_date = utils.BERLIN.localize(dt.datetime(2014, 4, 30))
+        end_date = utils.BERLIN.localize(dt.datetime(2014, 9, 26))
+        import_ics(coll, conf, _get_text("event_rrule_recuid"), batch=True)
+        assert len(list(coll.get_localized(start_date, end_date))) == 6
+
+        import_ics(coll, conf, _get_text("event_rrule_recuid_cancel_one"), batch=True)
+        events = sorted(coll.get_localized(start_date, end_date))
+        assert len(events) == 6
+        cancelled = [ev for ev in events if ev.status == "CANCELLED"]
+        assert [ev.start_local for ev in cancelled] == [
+            utils.BERLIN.localize(dt.datetime(2014, 7, 14, 7, 0))
+        ]
+        # the instance moved by the original import is still there
+        assert events[1].start_local == utils.BERLIN.localize(dt.datetime(2014, 7, 7, 9, 0))
+
+        # importing the same cancellation again does not duplicate the instance
+        import_ics(coll, conf, _get_text("event_rrule_recuid_cancel_one"), batch=True)
+        assert len(list(coll.get_localized(start_date, end_date))) == 6
+
     def test_mix_datetime_types(self, coll_vdirs):
         """
         Test importing events with mixed tz-aware and tz-naive datetimes.
