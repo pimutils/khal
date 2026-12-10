@@ -761,8 +761,8 @@ def import_event(vevent, collection, locale, batch, format=None, env=None):
                 if existing_href and _only_overrides(vevent):
                     # only some instances of the series changed (e.g. a METHOD:CANCEL
                     # for one occurrence): keep the series and swap those instances
-                    existing = collection.get_event(existing_href, calendar_name)
-                    vevent = _merge_overrides(existing.raw, vevent)
+                    existing = collection.get_ics(existing_href, calendar_name)
+                    vevent = _merge_overrides(existing, vevent)
                 collection.force_update(Item(vevent), collection=calendar_name)
             else:
                 logger.warning(f"Not importing event with UID `{event.uid}`")

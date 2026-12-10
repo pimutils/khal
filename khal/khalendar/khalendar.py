@@ -266,6 +266,10 @@ class CalendarCollection:
         event_str, etag = self._backend.get_with_etag(href, calendar)
         return self._construct_event(event_str, etag=etag, href=href, calendar=calendar)
 
+    def get_ics(self, href: str, calendar: str) -> str:
+        """get the stored icalendar string of an event by its href"""
+        return self._backend.get(href, calendar)
+
     def _construct_event(
         self,
         item: str,

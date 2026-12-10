@@ -152,6 +152,54 @@ class TestImport:
         import_ics(coll, conf, _get_text("event_rrule_recuid_cancel_one"), batch=True)
         assert len(list(coll.get_localized(start_date, end_date))) == 6
 
+    def test_import_instance_other_recurrence_id_form(self, coll_vdirs):
+        """an instance replaces the stored one for the same moment, however
+        RECURRENCE-ID is written (stored in UTC, imported with a TZID)"""
+        coll, vdirs = coll_vdirs
+        view = {"event_format": "{title}"}
+        conf = {"locale": utils.LOCALE_BERLIN, "view": view}
+        start_date = utils.BERLIN.localize(dt.datetime(2014, 4, 30))
+        end_date = utils.BERLIN.localize(dt.datetime(2014, 9, 26))
+        import_ics(coll, conf, _get_text("event_rrule_recuid"), batch=True)
+        instance = _get_text("event_rrule_recuid_cancel_one").replace(
+            "RECURRENCE-ID;TZID=Europe/Berlin:20140714T070000",
+            "RECURRENCE-ID;TZID=Europe/Berlin:20140707T070000",
+        )
+        import_ics(coll, conf, instance, batch=True)
+
+        events = sorted(coll.get_localized(start_date, end_date))
+        assert len(events) == 6
+        # the instance of 2014-07-07, stored as moved to 9:00, is now the cancelled one
+        assert [ev.start_local for ev in events if ev.status == "CANCELLED"] == [
+            utils.BERLIN.localize(dt.datetime(2014, 7, 14, 7, 0))
+        ]
+        assert utils.BERLIN.localize(dt.datetime(2014, 7, 7, 9, 0)) not in [
+            ev.start_local for ev in events
+        ]
+        (item,) = vdirs[utils.cal1].list()
+        stored = vdirs[utils.cal1].get(item[0])[0].raw
+        assert stored.count("BEGIN:VEVENT") == 2
+        assert stored.count("RRULE:") == 1
+
+    def test_import_instance_no_master(self, coll_vdirs):
+        """importing an instance again works when no master event is stored"""
+        coll, vdirs = coll_vdirs
+        view = {"event_format": "{title}"}
+        conf = {"locale": utils.LOCALE_BERLIN, "view": view}
+        instance = _get_text("event_dt_recuid_no_master")
+        import_ics(coll, conf, instance, batch=True)
+        import_ics(coll, conf, instance.replace("Infrastructure", "Changed"), batch=True)
+        other = instance.replace("20170329T16", "20170405T16")
+        import_ics(coll, conf, other, batch=True)
+
+        events = sorted(coll.get_floating(dt.datetime(2017, 3, 1), dt.datetime(2017, 5, 1)))
+        assert [(ev.start, ev.summary) for ev in events] == [
+            (dt.datetime(2017, 3, 29, 16, 0), "Changed Planning"),
+            (dt.datetime(2017, 4, 5, 16, 0), "Infrastructure Planning"),
+        ]
+        (item,) = vdirs[utils.cal1].list()
+        assert vdirs[utils.cal1].get(item[0])[0].raw.count("BEGIN:VEVENT") == 2
+
     def test_mix_datetime_types(self, coll_vdirs):
         """
         Test importing events with mixed tz-aware and tz-naive datetimes.
