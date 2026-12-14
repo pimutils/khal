@@ -208,6 +208,10 @@ show_all_days = boolean(default=False)
 # event in text form, the path to where the event is now saved or nothing?
 print_new = option('event', 'path', 'False', default=False)
 
+# If true, events that a calendar's *addresses* have declined (PARTSTAT=DECLINED)
+# are not shown, in khal and in ikhal.
+hide_declined = boolean(default=False)
+
 # If true, khal will highlight days with events. Options for
 # highlighting are in [highlight_days] section.
 highlight_event_days = boolean(default=False)

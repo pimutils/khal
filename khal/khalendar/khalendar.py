@@ -72,6 +72,7 @@ class CalendarCollection:
         color: str = "",
         priority: int = 10,
         highlight_event_days: bool = False,
+        hide_declined: bool = False,
         locale: LocaleConfiguration | None = None,
         dbpath: str | None = None,
     ) -> None:
@@ -106,6 +107,7 @@ class CalendarCollection:
         self.color = color
         self.priority = priority
         self.highlight_event_days = highlight_event_days
+        self.hide_declined = hide_declined
         self._locale = locale
         self._backend = backend.SQLiteDb(self.names, dbpath, self._locale)
         self._last_ctags: dict[str, str] = {}
@@ -144,13 +146,20 @@ class CalendarCollection:
     def _local_ctag(self, calendar: str) -> str:
         return get_etag_from_file(self._calendars[calendar]["path"])
 
+    def _shown(self, events: Iterable[Event]) -> Iterable[Event]:
+        if not self.hide_declined:
+            return events
+        return (event for event in events if event.partstat != "DECLINED")
+
     def get_floating(self, start: dt.datetime, end: dt.datetime) -> Iterable[Event]:
-        for args in self._backend.get_floating(start, end):
-            yield self._construct_event(*args)
+        return self._shown(
+            self._construct_event(*args) for args in self._backend.get_floating(start, end)
+        )
 
     def get_localized(self, start: dt.datetime, end: dt.datetime) -> Iterable[Event]:
-        for args in self._backend.get_localized(start, end):
-            yield self._construct_event(*args)
+        return self._shown(
+            self._construct_event(*args) for args in self._backend.get_localized(start, end)
+        )
 
     def get_events_on(self, day: dt.date) -> Iterable[Event]:
         """return all events on `day`"""

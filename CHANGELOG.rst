@@ -10,6 +10,8 @@ may want to subscribe to `GitHub's tag feed
 0.14.2
 ======
 unreleased
+* NEW ``hide_declined`` option in the ``[default]`` section hides events that
+  one of the calendar's ``addresses`` declined
 * FIX calendars of ``type = discover`` now inherit ``addresses``
 * FIX search matches text across folded lines in iCalendar files
 * FIX align weekday headings in ikhal for locales with single-letter weekday

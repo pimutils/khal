@@ -11,6 +11,7 @@ import khal.khalendar.exceptions
 import khal.utils
 from khal import icalendar as icalendar_helpers
 from khal.controllers import human_formatter
+from khal.custom_types import CalendarConfiguration
 from khal.khalendar import CalendarCollection
 from khal.khalendar.backend import CouldNotCreateDbDir
 from khal.khalendar.event import Event
@@ -111,6 +112,35 @@ class TestCalendar:
                 f"vdir ctag: {coll._backend.get_ctag(calendar)}"
             )
         assert coll._needs_update(cal1) is False
+
+
+@pytest.mark.parametrize(
+    ("hide_declined", "address", "summaries"),
+    [
+        (True, "another@example.com", []),
+        (False, "another@example.com", ["An Event"]),
+        (True, "jdoe@example.com", ["An Event"]),
+    ],
+)
+def test_hide_declined(tmpdir, hide_declined, address, summaries):
+    path = str(tmpdir) + "/cal"
+    calendars = {
+        "cal": CalendarConfiguration(
+            name="cal",
+            path=path,
+            readonly=False,
+            color="",
+            priority=10,
+            ctype="calendar",
+            addresses=[address],
+        )
+    }
+    coll = CalendarCollection(
+        calendars=calendars, dbpath=":memory:", locale=LOCALE_BERLIN, hide_declined=hide_declined
+    )
+    event = Event.fromString(_get_text("event_dt_partstat"), calendar="cal", locale=LOCALE_BERLIN)
+    coll.insert(event, "cal")
+    assert [e.summary for e in coll.get_events_on(aday)] == summaries
 
 
 class TestVdirsyncerCompat:
