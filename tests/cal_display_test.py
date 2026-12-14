@@ -362,6 +362,9 @@ def test_vertical_month_unicode():
             assert vert_str == example_de_freebsd
         elif platform.system() == "NetBSD":
             assert vert_str == example_de_netbsd
+        elif platform.system() == "Darwin":
+            # older macOS releases abbreviate like glibc, newer ones like FreeBSD
+            assert vert_str in (example_de, example_de_freebsd)
         else:
             assert vert_str == example_de
 
@@ -414,8 +417,10 @@ def test_vertical_month_unicode_weekdeays_gr():
         # on some OSes, Greek locale's abbreviated day of the week and
         # month names have accents, on some they haven't
         if platform.system() == "Darwin":
-            assert strip_accents("\n".join([line.lower() for line in vert_str])) == "\n".join(
-                example_gr_darwin
+            # newer macOS releases share the glibc abbreviations
+            assert strip_accents("\n".join([line.lower() for line in vert_str])) in (
+                "\n".join(example_gr_darwin),
+                "\n".join(example_gr),
             )
         else:
             assert strip_accents("\n".join([line.lower() for line in vert_str])) == "\n".join(
@@ -442,7 +447,8 @@ def test_vertical_month_abbr_fr():
         locale.setlocale(locale.LC_ALL, "fr_FR.UTF-8")
         vert_str = vertical_month(month=12, year=2011, today=dt.date(2011, 12, 12))
         if platform.system() == "Darwin":
-            assert "\n".join(vert_str) == "\n".join(example_fr_darwin)
+            # newer macOS releases share the glibc abbreviations
+            assert "\n".join(vert_str) in ("\n".join(example_fr_darwin), "\n".join(example_fr))
         else:
             assert "\n".join(vert_str) == "\n".join(example_fr)
     except locale.Error as error:
