@@ -74,6 +74,7 @@ class TestSettings:
                 "default_calendar": None,
                 "print_new": "False",
                 "highlight_event_days": False,
+                "hide_declined": False,
                 "timedelta": dt.timedelta(days=2),
                 "default_event_duration": dt.timedelta(hours=1),
                 "default_dayevent_duration": dt.timedelta(days=1),
@@ -136,6 +137,7 @@ class TestSettings:
                 "default_calendar": None,
                 "print_new": "False",
                 "highlight_event_days": False,
+                "hide_declined": False,
                 "timedelta": dt.timedelta(days=2),
                 "default_event_duration": dt.timedelta(hours=1),
                 "default_dayevent_duration": dt.timedelta(days=1),
@@ -293,7 +295,12 @@ def test_config_checks(metavdirs):
     config = {
         "calendars": {
             "default": {"path": path + "/cal[1-3]/*", "type": "discover"},
-            "calendars_color": {"path": path + "/cal4/*", "type": "discover", "color": "dark blue"},
+            "calendars_color": {
+                "path": path + "/cal4/*",
+                "type": "discover",
+                "color": "dark blue",
+                "addresses": "jdoe@example.com",
+            },
         },
         "sqlite": {"path": "/tmp"},
         "locale": {"default_timezone": "Europe/Berlin", "local_timezone": "Europe/Berlin"},
@@ -311,6 +318,7 @@ def test_config_checks(metavdirs):
                 "path": "/cal3/home",
                 "readonly": False,
                 "type": "calendar",
+                "addresses": "",
                 "priority": 10,
             },
             "my calendar": {
@@ -318,6 +326,7 @@ def test_config_checks(metavdirs):
                 "path": "/cal1/public",
                 "readonly": False,
                 "type": "calendar",
+                "addresses": "",
                 "priority": 10,
             },
             "my private calendar": {
@@ -325,6 +334,7 @@ def test_config_checks(metavdirs):
                 "path": "/cal1/private",
                 "readonly": False,
                 "type": "calendar",
+                "addresses": "",
                 "priority": 10,
             },
             "public1": {
@@ -332,6 +342,7 @@ def test_config_checks(metavdirs):
                 "path": "/cal3/public",
                 "readonly": False,
                 "type": "calendar",
+                "addresses": "",
                 "priority": 10,
             },
             "public": {
@@ -339,6 +350,7 @@ def test_config_checks(metavdirs):
                 "path": "/cal2/public",
                 "readonly": False,
                 "type": "calendar",
+                "addresses": "",
                 "priority": 10,
             },
             "work": {
@@ -346,6 +358,7 @@ def test_config_checks(metavdirs):
                 "path": "/cal3/work",
                 "readonly": False,
                 "type": "calendar",
+                "addresses": "",
                 "priority": 10,
             },
             "cfgcolor": {
@@ -353,6 +366,7 @@ def test_config_checks(metavdirs):
                 "path": "/cal4/cfgcolor",
                 "readonly": False,
                 "type": "calendar",
+                "addresses": "jdoe@example.com",
                 "priority": 10,
             },
             "dircolor": {
@@ -360,6 +374,7 @@ def test_config_checks(metavdirs):
                 "path": "/cal4/dircolor",
                 "readonly": False,
                 "type": "calendar",
+                "addresses": "jdoe@example.com",
                 "priority": 10,
             },
             "cfgcolor_again": {
@@ -367,6 +382,7 @@ def test_config_checks(metavdirs):
                 "path": "/cal4/cfgcolor_again",
                 "readonly": False,
                 "type": "calendar",
+                "addresses": "jdoe@example.com",
                 "priority": 10,
             },
             "cfgcolor_once_more": {
@@ -374,6 +390,7 @@ def test_config_checks(metavdirs):
                 "path": "/cal4/cfgcolor_once_more",
                 "readonly": False,
                 "type": "calendar",
+                "addresses": "jdoe@example.com",
                 "priority": 10,
             },
         },

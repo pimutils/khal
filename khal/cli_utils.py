@@ -182,6 +182,7 @@ def build_collection(conf, selection):
             multiple=conf["highlight_days"]["multiple"],
             multiple_on_overflow=conf["highlight_days"]["multiple_on_overflow"],
             highlight_event_days=conf["default"]["highlight_event_days"],
+            hide_declined=conf["default"]["hide_declined"],
         )
     except FatalError as error:
         logger.debug(error, exc_info=True)
