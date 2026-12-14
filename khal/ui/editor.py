@@ -43,6 +43,7 @@ from .widgets import (
     TimeWidget,
     ValidatedEdit,
     button,
+    parse_edit_datetime,
 )
 
 if TYPE_CHECKING:
@@ -153,7 +154,7 @@ class DateEdit(urwid.WidgetWrap):
 
     def _validate(self, text: str):
         try:
-            _date = dt.datetime.strptime(text, self._dateformat).date()
+            _date = parse_edit_datetime(text, self._dateformat).date()
         except ValueError:
             return False
         else:
@@ -261,7 +262,7 @@ class StartEndEditor(urwid.WidgetWrap):
 
     def _validate_start_time(self, text):
         try:
-            startval = dt.datetime.strptime(text, self.conf["locale"]["timeformat"])
+            startval = parse_edit_datetime(text, self.conf["locale"]["timeformat"])
             self._startdt = self.localize_start(
                 dt.datetime.combine(self._startdt.date(), startval.time())
             )
@@ -276,7 +277,7 @@ class StartEndEditor(urwid.WidgetWrap):
 
     def _validate_end_time(self, text):
         try:
-            endval = dt.datetime.strptime(text, self.conf["locale"]["timeformat"])
+            endval = parse_edit_datetime(text, self.conf["locale"]["timeformat"])
             self._enddt = self.localize_end(dt.datetime.combine(self._enddt.date(), endval.time()))
         except ValueError:
             return False
