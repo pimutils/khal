@@ -272,6 +272,7 @@ def config_checks(
                     "color": _get_color_from_vdir(vdir) or cconfig.get("color", None),
                     "type": _get_vdir_type(vdir),
                     "readonly": cconfig.get("readonly", False),
+                    "addresses": cconfig.get("addresses", ""),
                     "priority": 10,
                 }
                 unique_vdir_name = get_unique_name(vdir, config["calendars"].keys())
