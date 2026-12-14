@@ -3,7 +3,7 @@ import datetime as dt
 import icalendar
 
 from khal.ui.calendarwidget import CalendarWidget
-from khal.ui.editor import RecurrenceEditor, StartEndEditor
+from khal.ui.editor import DateEdit, RecurrenceEditor, StartEndEditor
 from tests.utils import BERLIN, LOCALE_BERLIN
 
 from .canvas_render import CanvasTranslator
@@ -98,6 +98,36 @@ def test_editor():
     assert editor.startdt == BERLIN.localize(dt.datetime(2017, 10, 2, 13))
     assert editor.enddt == BERLIN.localize(dt.datetime(2017, 10, 4, 18))
     assert editor.changed is False
+
+
+def test_editor_unpadded_dates_and_times():
+    """Tab through all four fields and increment each one (#1192)."""
+    locale = {**LOCALE_BERLIN, "longdateformat": "%-d.%-m.%Y", "timeformat": "%-H:%M"}
+    editor = StartEndEditor(
+        BERLIN.localize(dt.datetime(2026, 2, 3, 8, 4)),
+        BERLIN.localize(dt.datetime(2026, 2, 4, 9, 4)),
+        conf={**CONF, "locale": locale},
+    )
+
+    for _ in range(4):
+        editor.keypress((50,), "ctrl a")
+        editor.keypress((50,), "tab")
+
+    assert editor.startdt == BERLIN.localize(dt.datetime(2026, 2, 4, 8, 19))
+    assert editor.enddt == BERLIN.localize(dt.datetime(2026, 2, 5, 9, 19))
+    assert b"4.2.2026 8:19" in editor.render((50,), False).text[1]
+
+
+def test_date_edit_preserves_literal_percent_and_dashes():
+    date = dt.date(2026, 2, 3)
+    editor = DateEdit(date, "%%-d %-d-%-m-%Y")
+    assert editor.date == date
+
+    editor.keypress((24,), "ctrl u")
+    for key in "%-d 31-2-2026":
+        editor.keypress((24,), key)
+    assert editor.keypress((24,), "tab") is None
+    assert editor.date is False
 
 
 def test_convert_to_date():

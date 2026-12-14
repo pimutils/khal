@@ -120,6 +120,14 @@ class ExtendedEdit(urwid.Edit):
         self.set_edit_pos(goto_end_of_line(text[self.edit_pos :]) + self.edit_pos)
 
 
+def parse_edit_datetime(text: str, dateformat: str) -> dt.datetime:
+    # Older strptime versions accept unpadded numbers but reject strftime's
+    # "-" flag. Match %% first so literal text such as %%-d stays intact.
+    if "%-" in dateformat:
+        dateformat = re.sub(r"%%|%-[dmHIMSjUWV]", lambda m: m[0].replace("-", ""), dateformat)
+    return dt.datetime.strptime(text, dateformat)
+
+
 class DateTimeWidget(ExtendedEdit):
     def __init__(self, dateformat: str, on_date_change=lambda x: None, **kwargs) -> None:
         self.dateformat = dateformat
@@ -177,7 +185,7 @@ class DateWidget(DateTimeWidget):
 
     def _get_current_value(self):
         try:
-            new_date = dt.datetime.strptime(self.get_edit_text(), self.dateformat).date()
+            new_date = parse_edit_datetime(self.get_edit_text(), self.dateformat).date()
         except ValueError:
             raise DateConversionError
         else:
@@ -190,7 +198,7 @@ class TimeWidget(DateTimeWidget):
 
     def _get_current_value(self):
         try:
-            new_datetime = dt.datetime.strptime(self.get_edit_text(), self.dateformat)
+            new_datetime = parse_edit_datetime(self.get_edit_text(), self.dateformat)
         except ValueError:
             raise DateConversionError
         else:
