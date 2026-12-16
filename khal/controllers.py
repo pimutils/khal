@@ -572,7 +572,8 @@ def edit_event(event, collection, locale, allow_quit=False, width=80):
         edited = False
 
         if choice == "Delete":
-            if confirm("Delete all occurences of event?"):
+            question = "Delete all occurrences of event?" if event.recurring else "Delete event?"
+            if confirm(question):
                 collection.delete(event.href, event.etag, event.calendar)
                 return True
         elif choice == "datetime range":

@@ -1053,6 +1053,25 @@ def test_edit(runner):
     assert not result.exception
 
 
+@pytest.mark.parametrize(
+    ("name", "question"),
+    [
+        ("event_dt_simple", "Delete event?"),
+        ("event_dt_rr", "Delete all occurrences of event?"),
+    ],
+)
+def test_edit_delete_question(runner, name, question):
+    runner = runner()
+    event = runner.calendars["one"].join(f"{name}.ics")
+    event.write(_get_text(name))
+
+    result = runner.invoke(main_khal, ["edit", "--show-past", "Event"], input="D\ny\nq\n")
+
+    assert not result.exception
+    assert question in result.output
+    assert not event.exists()
+
+
 def test_new(runner):
     runner = runner(print_new="path")
 
