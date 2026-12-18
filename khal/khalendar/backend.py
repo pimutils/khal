@@ -618,14 +618,12 @@ class SQLiteDb:
             .replace("\n", "\\n")
         )
         unfold_args = ("\n ", "\n\t", *folds)
-        stuple = (
-            *unfold_args,
-            f"%{search_string}%",
-            *unfold_args,
-            f"%{escaped}%",
-            *self.calendars,
-        )
-        matches = f"({unfolded_item} LIKE (?) OR {unfolded_item} LIKE (?))"
+        matches = f"{unfolded_item} LIKE (?)"
+        args: tuple[str, ...] = (*unfold_args, f"%{search_string}%")
+        if escaped != search_string:
+            matches = f"({matches} OR {matches})"
+            args += (*unfold_args, f"%{escaped}%")
+        stuple = (*args, *self.calendars)
         sql_s = (
             "SELECT item, recs_loc.href, dtstart, dtend, ref, etag, dtype, events.calendar "
             "FROM recs_loc JOIN events ON "
