@@ -610,13 +610,28 @@ class SQLiteDb:
             "ELSE item END"
         )
         folds = ("\r\n ", "\r\n\t", "\n ", "\n\t")
-        stuple = ("\n ", "\n\t", *folds, f"%{search_string}%", *self.calendars)
+        # Also match the search string as escaped in iCalendar TEXT values (RFC 5545 3.3.11).
+        escaped = (
+            search_string.replace("\\", "\\\\")
+            .replace(";", "\\;")
+            .replace(",", "\\,")
+            .replace("\n", "\\n")
+        )
+        unfold_args = ("\n ", "\n\t", *folds)
+        stuple = (
+            *unfold_args,
+            f"%{search_string}%",
+            *unfold_args,
+            f"%{escaped}%",
+            *self.calendars,
+        )
+        matches = f"({unfolded_item} LIKE (?) OR {unfolded_item} LIKE (?))"
         sql_s = (
             "SELECT item, recs_loc.href, dtstart, dtend, ref, etag, dtype, events.calendar "
             "FROM recs_loc JOIN events ON "
             "recs_loc.href = events.href AND "
             "recs_loc.calendar = events.calendar "
-            f"WHERE {unfolded_item} LIKE (?) and events.calendar in ({{0}});"
+            f"WHERE {matches} and events.calendar in ({{0}});"
         )
         result = self.sql_ex(sql_s.format(",".join(["?"] * len(self.calendars))), stuple)
         for item, href, start, end, ref, etag, dtype, calendar in result:
@@ -632,7 +647,7 @@ class SQLiteDb:
             "FROM recs_float JOIN events ON "
             "recs_float.href = events.href AND "
             "recs_float.calendar = events.calendar "
-            f"WHERE {unfolded_item} LIKE (?) and events.calendar in ({{0}});"
+            f"WHERE {matches} and events.calendar in ({{0}});"
         )
         result = self.sql_ex(sql_s.format(",".join(["?"] * len(self.calendars))), stuple)
         for item, href, start, end, ref, etag, dtype, calendar in result:

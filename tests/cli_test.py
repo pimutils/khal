@@ -577,6 +577,19 @@ def test_search_folded_content(runner, monkeypatch):
     ]
 
 
+def test_search_escaped_text(runner):
+    runner = runner(days=2)
+    now = dt.datetime.now().strftime("%d.%m.%Y")
+    result = runner.invoke(
+        main_khal, ["new", now, "18:00", "Conference, Porto", "::", "snacks; drinks"]
+    )
+    assert not result.exception
+    for query in ("Conference", "Conference, Porto", "snacks; drinks"):
+        result = runner.invoke(main_khal, ["search", "--json", "title", query])
+        assert not result.exception
+        assert json.loads(result.output) == [{"title": "Conference, Porto"}]
+
+
 def test_search_json(runner):
     runner = runner(days=2)
     now = dt.datetime.now().strftime("%d.%m.%Y")

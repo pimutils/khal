@@ -11,6 +11,8 @@ may want to subscribe to `GitHub's tag feed
 ======
 unreleased
 * FIX search matches text across folded lines in iCalendar files
+* FIX search finds text containing commas, semicolons, backslashes or newlines,
+  which are escaped in iCalendar files
 * FIX align weekday headings in ikhal for locales with single-letter weekday
   abbreviations, such as Hungarian
 * FIX place ``monthdisplay`` in the ``[view]`` section of the sample configuration
