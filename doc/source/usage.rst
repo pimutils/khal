@@ -552,6 +552,8 @@ will print one line for every different event in a recurrence set, that is one
 line for the master event, and one line for every different overwritten event.
 Search ignores iCalendar line folding, so a word or URL split across
 continuation lines in the file can still be found.
+Characters escaped in the file (``,``, ``;``, ``\`` and newlines) can be
+searched for as they are displayed.
 No advanced search features are currently supported.
 
 The command

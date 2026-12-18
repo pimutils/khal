@@ -217,6 +217,20 @@ def test_search_folded_content(line_break, continuation, utc):
     assert dbi.get_with_etag("folded.ics", calname) == (text, "original-etag")
 
 
+def test_search_escaped_text():
+    text = _get_text("event_dt_simple").replace(
+        "SUMMARY:An Event", "SUMMARY:Lunch\\, Porto\nDESCRIPTION:a\\;b\\nc\\\\d"
+    )
+    dbi = backend.SQLiteDb([calname], ":memory:", locale=LOCALE_BERLIN)
+    dbi.update(text, href="escaped.ics", etag="abcd", calendar=calname)
+
+    for query in ("Lunch", "Lunch, Porto", "a;b", "b\nc", "c\\d", "Lunch\\, Porto"):
+        results = list(dbi.search(query))
+        assert len(results) == 1, query
+        assert results[0][0] == text
+    assert list(dbi.search("Lunch; Porto")) == []
+
+
 def test_no_valid_timezone():
     dbi = backend.SQLiteDb([calname], ":memory:", locale=LOCALE_BERLIN)
     dbi.update(
