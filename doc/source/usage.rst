@@ -144,6 +144,9 @@ Several options are common to almost all of :program:`khal`'s commands
         A concatenation of start-style, to-style, and end-style OR an
         appropriate symbol.
 
+   start-end-time-separator
+        A separator: " " that appears when start-end-time-style is not empty.
+
    end-necessary
         For an allday event this is an empty string unless the end date and
         start date are different. For a non-allday event this will show the
