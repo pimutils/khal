@@ -51,6 +51,10 @@ docs = [
   "sphinxfeed-lsaffre",
   "sphinx-rtd-theme",
 ]
+# For importing vdirsyncer's configuration in the configuration wizard.
+vdirsyncer = [
+  "vdirsyncer",
+]
 
 # install all optional dependencies
 all = ["khal[proctitle,test,docs]"]
