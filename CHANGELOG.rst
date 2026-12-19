@@ -31,6 +31,10 @@ unreleased
   date only; such an EXDATE now excludes all instances on that day
 * FIX an invalid alarm in ``khal edit`` or ``khal new -i`` crashed with a
   traceback, it is now reported and the menu is shown again
+* FIX ``khal configure`` failed with "vdirsyncer config exists, but couldn't
+  import vdirsyncer" when vdirsyncer is installed in a separate environment
+  (e.g., by Homebrew or pipx); it now falls back to ``vdirsyncer showconfig``
+  (vdirsyncer 0.19.0 or later)
 * FIX parsing dates without a year (e.g. ``khal new 17.03.``) no longer
   triggers a ``DeprecationWarning`` on Python 3.13+ and works with Python
   3.15, where such parsing raises an error

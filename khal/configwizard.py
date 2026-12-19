@@ -27,7 +27,7 @@ from functools import partial
 from itertools import zip_longest
 from os import environ, makedirs
 from os.path import dirname, exists, expanduser, expandvars, isdir, join, normpath
-from subprocess import call
+from subprocess import call, run
 
 import xdg
 from click import Choice, UsageError, confirm, prompt
@@ -145,22 +145,56 @@ def choose_default_calendar(vdirs):
     return default_calendar
 
 
-def get_vdirs_from_vdirsyncer_config():
-    """trying to load vdirsyncer's config and read all vdirs from it"""
+def load_vdirsyncer_storages():
+    """Return the storages configured in vdirsyncer, or None if they can't be read.
+
+    vdirsyncer is imported if it is installed in the same environment as khal.
+    Otherwise (e.g., if both were installed with Homebrew or pipx, which give
+    every application its own environment) the ``vdirsyncer`` command is asked
+    instead.
+    """
     try:
         from vdirsyncer.cli import config
         from vdirsyncer.exceptions import UserError
     except ImportError:
-        print("Couldn't load vdirsyncer to discover its calendars.")
-        return None
+        return load_vdirsyncer_storages_from_command()
     try:
         vdir_config = config.load_config()
     except UserError as error:
         print("Sorry, loading vdirsyncer config failed with the following error message:")
         print(error)
         return None
+    return list(vdir_config.storages.values())
+
+
+def load_vdirsyncer_storages_from_command():
+    """Read the storages from the output of ``vdirsyncer showconfig``.
+
+    ``showconfig`` was added in vdirsyncer 0.19.0.
+    """
+    try:
+        result = run(["vdirsyncer", "showconfig"], check=False, capture_output=True, text=True)
+    except FileNotFoundError:
+        print("Couldn't find vdirsyncer to discover its calendars.")
+        return None
+    if result.returncode != 0:
+        print("Sorry, loading vdirsyncer config failed with the following error message:")
+        print(result.stderr.strip())
+        return None
+    try:
+        return json.loads(result.stdout)["storages"]
+    except (ValueError, KeyError, TypeError):
+        print("Sorry, couldn't understand the output of 'vdirsyncer showconfig'.")
+        return None
+
+
+def get_vdirs_from_vdirsyncer_config():
+    """trying to load vdirsyncer's config and read all vdirs from it"""
+    storages = load_vdirsyncer_storages()
+    if storages is None:
+        return None
     vdirs = []
-    for storage in vdir_config.storages.values():
+    for storage in storages:
         if storage["type"] == "filesystem":
             # TODO detect type of storage properly
             path = storage["path"]
@@ -262,13 +296,14 @@ def vdirsyncer_config_path():
 
 def get_available_pairno():
     """Find N so that 'khal_pair_N' is not already used in vdirsyncer config"""
-    try:
-        from vdirsyncer.cli import config
-    except ImportError:
-        raise FatalError("vdirsyncer config exists, but couldn't import vdirsyncer.")
-    vdir_config = config.load_config()
+    storages = load_vdirsyncer_storages()
+    if storages is None:
+        raise FatalError("vdirsyncer config exists, but khal couldn't read it.")
+    # vdirsyncer's showconfig only lists storages, so look at the names of the
+    # storages khal creates for each pair, see VDS_CONFIG_TEMPLATE.
+    names = {storage["instance_name"] for storage in storages}
     pairno = 1
-    while f"khal_pair_{pairno}" in vdir_config.pairs:
+    while {f"khal_pair_{pairno}_local", f"khal_pair_{pairno}_remote"} & names:
         pairno += 1
     return pairno
 
