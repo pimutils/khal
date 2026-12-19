@@ -395,6 +395,20 @@ def test_event_d_long():
     )
 
 
+def test_start_end_time_separator():
+    formatter = human_formatter(
+        "{start-end-time-style}{start-end-time-separator}{title}", colors=False
+    )
+    day = dt.date(2014, 4, 9)
+
+    event = Event.fromString(_get_text("event_dt_simple"), **EVENT_KWARGS)
+    assert formatter(event.attributes(day)) == "09:30-10:30 An Event"
+    event = Event.fromString(_get_text("event_d"), **EVENT_KWARGS)
+    assert formatter(event.attributes(day)) == "An Event"
+    event = Event.fromString(_get_text("event_d_long"), **EVENT_KWARGS)
+    assert formatter(event.attributes(day)) == "↦ Another Event"
+
+
 def test_event_d_two_days():
     event_d_long = _get_text("event_d_long")
     event = Event.fromString(event_d_long, **EVENT_KWARGS)

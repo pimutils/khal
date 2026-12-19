@@ -719,6 +719,10 @@ class Event:
             else:
                 attributes["start-end-time-style"] = ""
 
+        attributes["start-end-time-separator"] = ""
+        if attributes["start-end-time-style"]:
+            attributes["start-end-time-separator"] = " "
+
         if allday:
             attributes["end-necessary"] = ""
             attributes["end-necessary-long"] = ""
