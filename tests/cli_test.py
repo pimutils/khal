@@ -415,6 +415,16 @@ def test_repeating(runner):
     assert result.output == ""
 
 
+def test_list_allday_default_format(runner):
+    runner = runner()
+    runner.calendars["one"].join("event_d.ics").write(_get_text("event_d"))
+
+    result = runner.invoke(main_khal, ["list", "09.04.2014", "1d"])
+
+    assert not result.exception
+    assert result.output.splitlines()[1] == "An Event"
+
+
 def test_at(runner):
     runner = runner(days=2)
     now = dt.datetime.now().strftime("%d.%m.%Y")
