@@ -516,11 +516,13 @@ class Event:
             # Existing vCalAddress objects will be copied, non-existing
             # vCalAddress objects will be created and appended.
             old_attendees = self._vevents[self.ref].get("ATTENDEE", [])
+            if not isinstance(old_attendees, list):
+                old_attendees = [old_attendees]
             unchanged_attendees = []
             vCalAddresses = []
             for attendee in attendees:
                 for old_attendee in old_attendees:
-                    old_email = old_attendee.lstrip("MAILTO:").lower()
+                    old_email = old_attendee.lower().removeprefix("mailto:")
                     if attendee == old_email:
                         vCalAddresses.append(old_attendee)
                         unchanged_attendees.append(attendee)

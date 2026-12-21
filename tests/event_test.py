@@ -659,6 +659,26 @@ def test_event_attendees():
     assert address.params["CN"] == "Real Name"
 
 
+@pytest.mark.parametrize("scheme", ["mailto:", "MAILTO:"])
+@pytest.mark.parametrize("count", [1, 2])
+def test_keep_attendee_parameters_after_roundtrip(scheme, count):
+    event = Event.fromString(_get_text("event_dt_simple"), **EVENT_KWARGS)
+    for index in range(count):
+        guest = vCalAddress(f"{scheme}Alice{index}@example.org")
+        guest.params = Parameters({"PARTSTAT": "ACCEPTED", "RSVP": "FALSE", "CN": "Alice"})
+        event._vevents[event.ref].add("ATTENDEE", guest)
+
+    # Parsing a single ATTENDEE yields a scalar instead of a list.
+    event = Event.fromString(event.raw, **EVENT_KWARGS)
+    event.update_attendees(event.attendees.split(","))
+    retained = event._vevents[event.ref]["ATTENDEE"]
+    assert len(retained) == count
+    for guest in retained:
+        assert guest.params["PARTSTAT"] == "ACCEPTED"
+        assert guest.params["RSVP"] == "FALSE"
+        assert guest.params["CN"] == "Alice"
+
+
 def test_create_timezone_static():
     gmt = pytz.timezone("Etc/GMT-8")
     assert create_timezone(gmt).to_ical().split() == [
