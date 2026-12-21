@@ -10,6 +10,10 @@ may want to subscribe to `GitHub's tag feed
 0.14.2
 ======
 unreleased
+* FIX ``week`` ranges (``khal list week``, ``khal list <date> week``) start in
+  the following week instead of the current one when ``firstweekday`` is later
+  in the week than the reference day, e.g. ``firstweekday = 6`` (Sunday) on any
+  day from Monday to Saturday
 * FIX search matches text across folded lines in iCalendar files
 * FIX align weekday headings in ikhal for locales with single-letter weekday
   abbreviations, such as Hungarian

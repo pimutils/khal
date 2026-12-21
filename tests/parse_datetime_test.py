@@ -343,6 +343,37 @@ class TestGuessRangefstr:
             "week", locale=LOCALE_BERLIN
         )
 
+    # Saturday is the first day of the week in Iraq, Saudi Arabia, Egypt, ...
+    @pytest.mark.parametrize(
+        "today, firstweekday, week_start",
+        [
+            # Monday (weekday 0) is before a Saturday (5) week start
+            ("2016-02-15", 5, dt.datetime(2016, 2, 13)),
+            # Wednesday, Sunday week start
+            ("2016-02-17", 6, dt.datetime(2016, 2, 14)),
+            # on the first day itself and after it (no wrap-around involved)
+            ("2016-02-13", 5, dt.datetime(2016, 2, 13)),
+            ("2016-02-21", 5, dt.datetime(2016, 2, 20)),
+        ],
+    )
+    def test_week_firstweekday_after_today_weekday(self, today, firstweekday, week_start):
+        locale = LOCALE_BERLIN.copy()
+        locale["firstweekday"] = firstweekday
+        with freeze_time(today):
+            assert (week_start, week_start + dt.timedelta(days=8), True) == guessrangefstr(
+                "week", locale=locale
+            )
+
+    @freeze_time("2016-02-15")
+    def test_start_and_week_firstweekday_after_start_weekday(self):
+        locale = LOCALE_BERLIN.copy()
+        locale["firstweekday"] = 6
+        # 2016-02-15 is a Monday; the week containing it starts on Sunday the 14th
+        assert (dt.date(2016, 2, 14), dt.date(2016, 2, 22), True) == tuple(
+            x.date() if isinstance(x, dt.datetime) else x
+            for x in guessrangefstr("15.2.2016 week", locale=locale)
+        )
+
     def test_invalid(self):
         with pytest.raises(DateTimeParseError):
             guessrangefstr("3d", locale=LOCALE_BERLIN)
