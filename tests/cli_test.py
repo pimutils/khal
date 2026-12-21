@@ -1114,7 +1114,7 @@ def test_new_interactive_invalid_alarm_does_not_lose_session(runner):
 
     result = runner.invoke(
         main_khal,
-        "new -i".split(),
+        ["new", "-i"],
         input="Another event\n13:00 17:00\n\nNone\na\nalarm\nn\n",
     )
     assert not result.exception
