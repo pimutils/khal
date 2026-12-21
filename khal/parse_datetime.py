@@ -370,7 +370,11 @@ def guessrangefstr(
 
     if range_list == ["week"]:
         today_weekday = dt.datetime.today().weekday()
-        startdt = dt.datetime.today() - dt.timedelta(days=(today_weekday - locale["firstweekday"]))
+        # modulo: with firstweekday > today's weekday the plain difference is
+        # negative and would jump to the *next* week
+        startdt = dt.datetime.today() - dt.timedelta(
+            days=(today_weekday - locale["firstweekday"]) % 7
+        )
         enddt = startdt + dt.timedelta(days=8)
         return startdt, enddt, True
 
@@ -394,7 +398,7 @@ def guessrangefstr(
             elif endstr.lower() == "eod":
                 end = dt.datetime.combine(start.date(), dt.time.max)
             elif endstr.lower() == "week":
-                start -= dt.timedelta(days=(start.weekday() - locale["firstweekday"]))
+                start -= dt.timedelta(days=(start.weekday() - locale["firstweekday"]) % 7)
                 end = start + dt.timedelta(days=8)
             else:
                 try:
