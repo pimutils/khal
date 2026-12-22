@@ -482,7 +482,7 @@ def eventinfofstr(
     """
     description = None
     if " :: " in info_string:
-        info_string, description = info_string.split(" :: ")
+        info_string, description = info_string.split(" :: ", 1)
 
     parts = info_string.split(" ")
     summary = None
