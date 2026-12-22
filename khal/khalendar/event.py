@@ -1005,6 +1005,15 @@ def create_timezone(
             last_num = num
             last_tt = transtime
 
+    # pytz transition tables end at the 32-bit time limit in January 2038.
+    # If the final DST change falls in the last full year of the table,
+    # retain its preceding observance in place of a missing next one.
+    # Earlier endings can reflect zones that stopped observing DST.
+    if first_num == last_num and first_num > 1 and first_tt.year == 2037:
+        previous, current = tz._transition_info[first_num - 1 : first_num + 1]  # type: ignore
+        if bool(previous[1]) != bool(current[1]):
+            first_num -= 1
+
     timezones: dict[str, icalendar.Component] = {}
     for num in range(first_num, last_num + 1):
         name = tz._transition_info[num][2]  # type: ignore

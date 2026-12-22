@@ -767,6 +767,14 @@ max_value = now + dt.timedelta(days=3560)
 AMSTERDAM = pytz.timezone("Europe/Amsterdam")
 
 
+def test_create_timezone_after_last_transition():
+    """Keep both observances when there is no later transition to include."""
+    last = AMSTERDAM._utc_transition_times[-1]
+    timezone = create_timezone(AMSTERDAM, last + dt.timedelta(days=1))
+    assert [component.name for component in timezone.subcomponents] == ["DAYLIGHT", "STANDARD"]
+    assert timezone.subcomponents[-1]["DTSTART"].dt == AMSTERDAM.fromutc(last).replace(tzinfo=None)
+
+
 @given(
     datetimes(min_value=min_value, max_value=max_value),
     datetimes(min_value=min_value, max_value=max_value),
