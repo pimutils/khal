@@ -638,6 +638,15 @@ test_set_description = _create_testcases(
             "DTSTART;VALUE=DATE:20140615", "DTEND;VALUE=DATE:20140616", "DESCRIPTION:and again"
         ),
     ),
+    # only the first separator counts, the rest belongs to the description
+    (
+        "8:00 Äwesöme Event :: with Alice :: and Bob",
+        _create_vevent(
+            "DTSTART;TZID=Europe/Berlin:20140216T080000",
+            "DTEND;TZID=Europe/Berlin:20140216T090000",
+            "DESCRIPTION:with Alice :: and Bob",
+        ),
+    ),
 )
 
 
