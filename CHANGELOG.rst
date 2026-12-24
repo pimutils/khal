@@ -34,6 +34,8 @@ unreleased
 * FIX parsing dates without a year (e.g. ``khal new 17.03.``) no longer
   triggers a ``DeprecationWarning`` on Python 3.13+ and works with Python
   3.15, where such parsing raises an error
+* FIX entering only dates at the datetime range prompt of ``khal edit`` now
+  makes an all-day event instead of one from 00:00 to 24:00
 
 0.14.1
 ======

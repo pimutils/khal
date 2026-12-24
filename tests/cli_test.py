@@ -1053,6 +1053,30 @@ def test_edit(runner):
     assert not result.exception
 
 
+@pytest.mark.parametrize("name", ["event_d_15", "event_dt_simple"])
+@pytest.mark.parametrize(
+    ("daterange", "dtend"),
+    [
+        ("12.03.2027", "20270313"),
+        ("12.03.2027 14.03.2027", "20270315"),
+        ("12.03.2027 3d", "20270315"),
+        ("12.03.2027 eod", "20270313"),
+    ],
+)
+def test_edit_dates_only_makes_event_allday(runner, name, daterange, dtend):
+    runner = runner()
+    event = runner.calendars["one"].join(f"{name}.ics")
+    event.write(_get_text(name))
+
+    result = runner.invoke(
+        main_khal, ["edit", "--show-past", "Event"], input=f"t\n{daterange}\nn\n"
+    )
+
+    assert not result.exception
+    assert "DTSTART;VALUE=DATE:20270312\n" in event.read()
+    assert f"DTEND;VALUE=DATE:{dtend}\n" in event.read()
+
+
 def test_new(runner):
     runner = runner(print_new="path")
 

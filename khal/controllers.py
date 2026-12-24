@@ -580,7 +580,12 @@ def edit_event(event, collection, locale, allow_quit=False, width=80):
             value = prompt("datetime range", default=current)
             try:
                 start, end, allday = parse_datetime.guessrangefstr(ansi.sub("", value), locale)
-                if not allday:
+                if allday:
+                    # the end of an all-day range is exclusive, but
+                    # update_start_end() expects the last day of the event
+                    start = start.date()
+                    end = max(start, end.date() - dt.timedelta(days=1))
+                else:
                     start = locale["local_timezone"].localize(start)
                     end = locale["local_timezone"].localize(end)
                 event.update_start_end(start, end)
