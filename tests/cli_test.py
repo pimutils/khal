@@ -1216,3 +1216,18 @@ def test_list_now(runner, tmpdir):
 
     result = runner.invoke(main_khal, ["list", "now"])
     assert not result.exception
+
+
+@pytest.mark.parametrize(("answer", "remaining"), [("y", ""), ("n", "09.04.-09.04. An Event\n")])
+def test_import_cancellation(runner, answer, remaining):
+    runner = runner()
+    result = runner.invoke(main_khal, ["import", _get_ics_filepath("cal_d")], input="0\ny\n")
+    assert not result.exception
+    result = runner.invoke(
+        main_khal, ["import", _get_ics_filepath("cal_d_cancel")], input=f"{answer}\n"
+    )
+    assert not result.exception
+    assert "delete" in result.output
+    assert "import to" not in result.output
+    result = runner.invoke(main_khal, ["search", "Event"])
+    assert result.output == remaining

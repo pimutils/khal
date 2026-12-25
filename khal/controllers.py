@@ -701,11 +701,46 @@ def import_ics(collection, conf, ics, batch=False, random_uid=False, format=None
     if format is None:
         format = conf["view"]["event_format"]
     try:
-        vevents = split_ics(ics, random_uid, conf["locale"]["default_timezone"])
+        is_cancellation = str(cal_from_ics(ics).get("METHOD", "")).upper() == "CANCEL"
+        # a cancellation has to keep its UID, otherwise it matches no event
+        vevents = split_ics(
+            ics, random_uid and not is_cancellation, conf["locale"]["default_timezone"]
+        )
     except Exception as error:
         raise FatalError(error)
     for vevent in vevents:
-        import_event(vevent, collection, conf["locale"], batch, format, env)
+        components = [item for item in cal_from_ics(vevent).walk() if item.name == "VEVENT"]
+        # cancellations of single instances of a recurring event are not handled here
+        if is_cancellation and not any("RECURRENCE-ID" in item for item in components):
+            cancel_event(str(components[0]["UID"]), collection, conf["locale"], batch, format, env)
+        else:
+            import_event(vevent, collection, conf["locale"], batch, format, env)
+
+
+def cancel_event(uid, collection, locale, batch, format, env=None):
+    """delete the event with `uid`, asking for confirmation unless in batch mode"""
+    if not collection.writable_names:
+        raise ConfigurationError("No writable calendars found, aborting import.")
+    calendars = collection.writable_names
+    if batch and len(calendars) > 1:
+        calendars = [collection.default_calendar_name]
+
+    # search() yields one event per instance, we only need one per file
+    events = {
+        (event.calendar, event.href): event
+        for event in collection.search(uid)
+        if event.uid == uid and event.calendar in calendars
+    }
+    if not events:
+        logger.warning(f"Not importing cancellation of unknown event with UID `{uid}`")
+
+    for event in events.values():
+        if not batch:
+            echo(human_formatter(format)(event.attributes(dt.datetime.now(), env=env)))
+        if batch or confirm(
+            f"This event has been cancelled. Do you want to delete it from `{event.calendar}`?"
+        ):
+            collection.delete(event.href, event.etag, event.calendar)
 
 
 def import_event(vevent, collection, locale, batch, format=None, env=None):

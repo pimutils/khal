@@ -128,6 +128,22 @@ class TestImport:
             ev.start_local for ev in events
         ]
 
+    def test_import_cancellation(self, coll_vdirs):
+        coll, vdirs = coll_vdirs
+        conf = {"locale": utils.LOCALE_BERLIN, "view": {"event_format": "{title}"}}
+        import_ics(coll, conf, _get_text("cal_d"), batch=True)
+        assert len(list(vdirs["foobar"].list())) == 1
+
+        import_ics(coll, conf, _get_text("cal_d_cancel"), batch=True, random_uid=True)
+        assert list(vdirs["foobar"].list()) == []
+        assert list(coll.search("An Event")) == []
+
+    def test_import_cancellation_of_unknown_event(self, coll_vdirs):
+        coll, vdirs = coll_vdirs
+        conf = {"locale": utils.LOCALE_BERLIN, "view": {"event_format": "{title}"}}
+        import_ics(coll, conf, _get_text("cal_d_cancel"), batch=True)
+        assert list(vdirs["foobar"].list()) == []
+
     def test_mix_datetime_types(self, coll_vdirs):
         """
         Test importing events with mixed tz-aware and tz-naive datetimes.

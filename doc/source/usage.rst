@@ -367,6 +367,11 @@ generate a new, random UID.  If no calendar is specified (and not `--batch`),
 you will be asked to choose a calendar. You can either enter the number printed
 behind each calendar's name or any unique prefix of a calendar's name.
 
+Importing a cancellation (an ``.ics`` file with ``METHOD:CANCEL``) of a whole
+event deletes the event with the same UID after asking for confirmation. With
+``--batch`` it is deleted without asking, from the default calendar if more than
+one calendar is writable.
+
 
 interactive
 ***********
