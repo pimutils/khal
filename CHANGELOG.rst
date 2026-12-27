@@ -24,6 +24,7 @@ unreleased
   default to ``dateformat`` (or ``longdateformat``) followed by ``timeformat``
   instead of ``%c``, so ``khal new`` understands start and end times written in
   the configured date and time formats
+* DOC explain how to separate compact dates and times in the locale settings
 * FIX ikhal compatibility with urwid 5.0, which removed ``Columns.focus_col``,
   ``Columns.set_focus_column()``, ``Pile.set_focus()``, ``Frame.set_body()`` and
   ``AttrWrap.w``

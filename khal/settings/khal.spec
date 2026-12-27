@@ -107,6 +107,14 @@ local_timezone = timezone(default=None)
 
 # In the configuration file it may be necessary to enclose the format in
 # quotation marks to force it to be loaded as a string.
+
+# Keep a space between the date and time in both ``datetimeformat`` and
+# ``longdatetimeformat`` when using compact numeric formats. For example,
+# with ``%Y%m%d`` for dates and ``%Y%m%d%H%M`` for datetimes, khal can read
+# ``20191128`` as January 1, 2019 at 02:08 instead of November 28, 2019.
+# It tries datetimes first and accepts single digits for the month, day,
+# hour and minute. With ``%Y%m%d %H%M``, the same input selects November 28
+# and ``20191128 0208`` specifies a time on that date.
 timeformat = string(default='%X')
 
 # khal will display and understand all dates in this format, see :ref:`timeformat <locale-timeformat>` for the format
