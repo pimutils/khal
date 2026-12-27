@@ -259,6 +259,25 @@ class TestGuessTimedeltafstr:
 
 
 class TestGuessRangefstr:
+    def test_space_between_compact_date_and_time(self):
+        locale = {
+            "dateformat": "%Y%m%d",
+            "longdateformat": "%Y%m%d",
+            "timeformat": "%H%M",
+            "datetimeformat": "%Y%m%d %H%M",
+            "longdatetimeformat": "%Y%m%d %H%M",
+        }
+        assert guessrangefstr("20191128", locale) == (
+            dt.datetime(2019, 11, 28),
+            dt.datetime(2019, 11, 29),
+            True,
+        )
+        assert guessrangefstr("20191128 0208", locale) == (
+            dt.datetime(2019, 11, 28, 2, 8),
+            dt.datetime(2019, 11, 28, 3, 8),
+            False,
+        )
+
     @freeze_time("2016-9-19")
     def test_today(self):
         assert (
