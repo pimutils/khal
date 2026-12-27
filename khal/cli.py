@@ -21,8 +21,6 @@
 #
 import datetime as dt
 import logging
-import os
-import stat
 import sys
 import textwrap
 from shutil import get_terminal_size
@@ -319,16 +317,12 @@ def import_ics(ctx, ics, include_calendar, batch, random_uid, format):
     if not ics:
         ics_strs = ((sys.stdin.read(), "stdin"),)
         if not batch:
-
-            def isatty(_file):
-                try:
-                    return _file.isatty()
-                except Exception:
-                    return False
-
-            if isatty(sys.stdin) and os.stat("/dev/tty").st_mode & stat.S_IFCHR > 0:
+            # stdin was just consumed for the icalendar data (e.g. piped from a
+            # mail client); read the confirmation prompts from the controlling
+            # terminal instead.
+            try:
                 sys.stdin = open("/dev/tty")
-            else:
+            except OSError:
                 logger.warning("/dev/tty does not exist, importing might not work")
     else:
         ics_strs = ((ics_file.read(), ics_file.name) for ics_file in ics)
