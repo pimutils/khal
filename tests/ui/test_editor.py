@@ -100,6 +100,20 @@ def test_editor():
     assert editor.changed is False
 
 
+def test_allday_dates_remain_visible_at_end_of_field():
+    editor = StartEndEditor(START, END, CONF)
+    size = (23,)
+    editor.keypress(size, "shift tab")
+    editor.keypress(size, " ")
+    assert editor.allday
+
+    for key in ("end", "down", "end", "up"):
+        editor.keypress(size, key)
+        canvas = editor.render(size, focus=True)
+        assert canvas.text[1].rstrip() == b"From: 26.04.2015"
+        assert canvas.text[2].rstrip() == b"To:   27.04.2015"
+
+
 def test_convert_to_date():
     """test for the issue in #666"""
     editor = StartEndEditor(
@@ -109,8 +123,8 @@ def test_convert_to_date():
     )
     canvas = editor.render((50,), False)
     assert CanvasTranslator(canvas, palette).transform() == (
-        "[ ] Allday\nFrom: \x1b[34m02.10.2017\x1b[0m \x1b[34m13:00 \x1b[0m\n"
-        "To:   \x1b[34m04.10.2017\x1b[0m \x1b[34m18:00 \x1b[0m\n"
+        "[ ] Allday\nFrom: \x1b[34m02.10.2017 \x1b[0m\x1b[34m13:00 \x1b[0m\n"
+        "To:   \x1b[34m04.10.2017 \x1b[0m\x1b[34m18:00 \x1b[0m\n"
     )
 
     assert editor.startdt == BERLIN.localize(dt.datetime(2017, 10, 2, 13))
@@ -128,7 +142,7 @@ def test_convert_to_date():
 
     canvas = editor.render((50,), True)
     assert CanvasTranslator(canvas, palette).transform() == (
-        "[X] Allday\nFrom: \x1b[34m02.10.2017\x1b[0m  \nTo:   \x1b[34m04.10.2017\x1b[0m  \n"
+        "[X] Allday\nFrom: \x1b[34m02.10.2017 \x1b[0m \nTo:   \x1b[34m04.10.2017 \x1b[0m \n"
     )
 
     assert editor.changed is True

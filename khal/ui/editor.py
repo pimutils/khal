@@ -130,22 +130,24 @@ class DateEdit(urwid.WidgetWrap):
         monthdisplay: Literal["firstday", "firstfullweek"] = "firstday",
         keybindings: dict[str, list[str]] | None = None,
     ) -> None:
-        datewidth = len(startdt.strftime(dateformat))
         self._dateformat = dateformat
         if startdt is None:
             startdt = dt.date.today()
+        date_text = startdt.strftime(dateformat)
+        # Leave room for the cursor after the date so urwid needn't scroll the first digit away.
+        self.edit_width = len(date_text) + 1
         self._edit = ValidatedEdit(
             dateformat=dateformat,
             EditWidget=DateWidget,
             validate=self._validate,
-            edit_text=startdt.strftime(dateformat),
+            edit_text=date_text,
             on_date_change=on_date_change,
         )
         wrapped = CalendarPopUp(
             self._edit, on_date_change, weeknumbers, firstweekday, monthdisplay, keybindings
         )
         padded = CAttrMap(
-            urwid.Padding(wrapped, align="left", width=datewidth, left=0, right=1),
+            urwid.Padding(wrapped, align="left", width=self.edit_width),
             "calendar",
             "calendar focus",
         )
@@ -207,7 +209,6 @@ class StartEndEditor(urwid.WidgetWrap):
         self.on_start_date_change = on_start_date_change
         self.on_end_date_change = on_end_date_change
         self.on_type_change = on_type_change
-        self._datewidth = len(start.strftime(self.conf["locale"]["longdateformat"]))
         self._timewidth = len(start.strftime(self.conf["locale"]["timeformat"]))
         # this will contain the widgets for [start|end] [date|time]
         self.widgets = StartEnd(None, None, None, None)
@@ -353,24 +354,23 @@ class StartEndEditor(urwid.WidgetWrap):
                 raw_end_time_widget, align="left", width=self._timewidth + 1, left=1
             )
 
+        datewidth = max(self.widgets.startdate.edit_width, self.widgets.enddate.edit_width)
         columns = NPile(
             [
                 self.checkallday,
                 NColumns(
                     [
-                        (5, urwid.Text("From:")),
-                        (self._datewidth, self.widgets.startdate),
+                        (6, urwid.Text("From:")),
+                        (datewidth, self.widgets.startdate),
                         (timewidth, self.widgets.starttime),
-                    ],
-                    dividechars=1,
+                    ]
                 ),
                 NColumns(
                     [
-                        (5, urwid.Text("To:")),
-                        (self._datewidth, self.widgets.enddate),
+                        (6, urwid.Text("To:")),
+                        (datewidth, self.widgets.enddate),
                         (timewidth, self.widgets.endtime),
-                    ],
-                    dividechars=1,
+                    ]
                 ),
             ],
             focus_item=1,
