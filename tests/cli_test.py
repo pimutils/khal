@@ -1,4 +1,6 @@
 import datetime as dt
+import errno
+import io
 import json
 import os
 import re
@@ -733,6 +735,57 @@ def test_import_from_stdin(runner, monkeypatch):
     assert not result.exception
     assert importer.call_count == 1
     assert importer.kwargs["ics"] == ics_data
+
+
+def test_import_from_stdin_confirms_on_tty(runner, monkeypatch):
+    """Piped import asks for confirmation on /dev/tty, not the exhausted stdin."""
+    ics_data = "This is some really fake icalendar data"
+    tty = io.StringIO("y\n")
+    real_open = open
+
+    def fake_open(file, *args, **kwargs):
+        if str(file) == "/dev/tty":
+            return tty
+        return real_open(file, *args, **kwargs)
+
+    monkeypatch.setattr("khal.cli.open", fake_open, raising=False)
+    confirmations = []
+
+    def fake_import_ics(*args, **kwargs):
+        # In production click reads its confirmation prompts via builtin input(),
+        # i.e. from sys.stdin; here that must be the /dev/tty we opened.
+        confirmations.append(input("Do you want to import this event? [y/N] "))
+
+    monkeypatch.setattr("khal.controllers.import_ics", fake_import_ics)
+    runner = runner()
+    result = runner.invoke(main_khal, ["import"], input=ics_data)
+
+    assert not result.exception
+    assert confirmations == ["y"]
+
+
+def test_import_from_stdin_without_tty(runner, monkeypatch):
+    """Without a usable /dev/tty, piped import warns but does not crash."""
+    ics_data = "This is some really fake icalendar data"
+    real_open = open
+
+    def fake_open(file, *args, **kwargs):
+        if str(file) == "/dev/tty":
+            raise OSError(errno.ENXIO, "No such device or address")
+        return real_open(file, *args, **kwargs)
+
+    monkeypatch.setattr("khal.cli.open", fake_open, raising=False)
+    imported = []
+
+    def fake_import_ics(*args, **kwargs):
+        imported.append(kwargs["ics"])
+
+    monkeypatch.setattr("khal.controllers.import_ics", fake_import_ics)
+    runner = runner()
+    result = runner.invoke(main_khal, ["import"], input=ics_data)
+
+    assert not result.exception
+    assert imported == [ics_data]
 
 
 def test_interactive_command(runner, monkeypatch):

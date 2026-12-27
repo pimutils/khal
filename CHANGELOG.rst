@@ -34,6 +34,8 @@ unreleased
 * FIX parsing dates without a year (e.g. ``khal new 17.03.``) no longer
   triggers a ``DeprecationWarning`` on Python 3.13+ and works with Python
   3.15, where such parsing raises an error
+* FIX importing from a pipe (e.g. from a mail client) now asks for confirmation
+  on the controlling terminal instead of aborting
 
 0.14.1
 ======
