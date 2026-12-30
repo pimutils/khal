@@ -10,6 +10,9 @@ may want to subscribe to `GitHub's tag feed
 0.14.2
 ======
 unreleased
+
+* FIX align weekday headings, dates and the agenda in ``khal calendar`` for
+  Chinese, Japanese and Korean locales
 * FIX search matches text across folded lines in iCalendar files
 * FIX align weekday headings in ikhal for locales with single-letter weekday
   abbreviations, such as Hungarian

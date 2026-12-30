@@ -302,6 +302,41 @@ def test_calendar(runner):
         assert result.output == output
 
 
+@pytest.mark.parametrize(
+    ("weekdays", "month_format", "january"),
+    [
+        ("一二三四五六日", "{}月", "1月  "),
+        ("月火水木金土日", "{:2}月", " 1月 "),
+        ("월화수목금토일", "{:2}월", " 1월 "),
+    ],
+    ids=["zh_CN", "ja_JP", "ko_KR"],
+)
+def test_calendar_wide_labels(runner, monkeypatch, weekdays, month_format, january):
+    # Use localized names without requiring the corresponding system locales.
+    months = [""] + [month_format.format(i) for i in range(1, 13)]
+    monkeypatch.setattr("calendar.day_abbr", list(weekdays))
+    monkeypatch.setattr("calendar.month_abbr", months)
+    monkeypatch.setattr("khal.utils.month_abbr", months)
+
+    runner = runner(days=20)
+    config = runner.config_file.read().replace("[default]", "[default]\nshow_all_days = True")
+    runner.config_file.write(config)
+    result = runner.invoke(main_khal, ["calendar", "--day-format", "agenda", "01.01.2018"])
+    assert result.exit_code == 0
+    rows = result.output.splitlines()
+    assert rows[0] == "     " + " ".join(weekdays) + "     agenda"
+    assert rows[1] == january + " 1  2  3  4  5  6  7     agenda"
+    assert rows[2] == "      8  9 10 11 12 13 14     agenda"
+    assert rows[-1] == " " * 30 + "agenda"
+
+    # Widening the calendar can leave no room to wrap an event.
+    monkeypatch.setattr("khal.controllers.get_terminal_size", lambda: (29, 24))
+    runner.calendars["one"].join("test.ics").write(_get_text("event_dt_simple"))
+    result = runner.invoke(main_khal, ["calendar", "--format", "{title}", "09.04.2014"])
+    assert result.exit_code == 0
+    assert "An Event" in result.output
+
+
 def test_long_calendar(runner):
     with freeze_time("2015-6-1"):
         runner = runner(days=100)

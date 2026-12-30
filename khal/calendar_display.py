@@ -21,9 +21,10 @@
 
 import calendar
 import datetime as dt
-from locale import LC_ALL, LC_TIME, getlocale, setlocale
+from locale import LC_ALL, setlocale
 
 from click import style
+from urwid.str_util import calc_text_pos
 
 from .khalendar import CalendarCollection
 from .terminal import colored
@@ -32,14 +33,15 @@ from .utils import get_month_abbr_len
 setlocale(LC_ALL, "")
 
 
-def get_weekheader(firstweekday: int) -> str:
-    try:
-        mylocale = ".".join(getlocale(LC_TIME))  # type: ignore
-    except TypeError:
-        mylocale = "C"
+def _fit_label(text: str, width: int) -> str:
+    """Clip and pad a calendar label to a fixed number of terminal columns."""
+    end, used = calc_text_pos(text, 0, len(text), width)
+    return text[:end] + " " * (width - used)
 
-    _calendar = calendar.LocaleTextCalendar(firstweekday, locale=mylocale)  # type: ignore
-    return _calendar.formatweekheader(2)
+
+def get_weekheader(firstweekday: int) -> str:
+    weekdays = calendar.Calendar(firstweekday).iterweekdays()
+    return " ".join(_fit_label(calendar.day_abbr[day], 2) for day in weekdays)
 
 
 def getweeknumber(date: dt.date) -> int:
@@ -233,7 +235,8 @@ def vertical_month(
                 bold_for_light_color,
             )
             if new_month:
-                m_name = style(calendar.month_abbr[week[6].month].ljust(month_abbr_len), bold=True)
+                month_name = calendar.month_abbr[week[6].month]
+                m_name = style(_fit_label(month_name, month_abbr_len), bold=True)
             elif weeknumber == "left":
                 m_name = style(str(getweeknumber(week[0])).center(month_abbr_len), bold=True)
             else:
