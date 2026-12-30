@@ -114,10 +114,8 @@ def get_weekday_occurrence(day: dt.date) -> tuple[int, int]:
 
 
 def get_month_abbr_len() -> int:
-    """Calculate the number of characters we need to display the month
-    abbreviated name. It depends on the locale.
-    """
-    return max(len(month_abbr[i]) for i in range(1, 13)) + 1
+    """Width of the widest localized month abbreviation plus a separating space."""
+    return max(urwid.str_util.calc_width(name, 0, len(name)) for name in month_abbr) + 1
 
 
 def localize_strip_tz(dates: list[dt.datetime], timezone: dt.tzinfo) -> Iterator[dt.datetime]:

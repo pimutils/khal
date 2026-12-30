@@ -50,7 +50,7 @@ from .icalendar import sort_key as sort_vevent_key
 from .khalendar.vdir import Item
 from .parse_datetime import timedelta2str
 from .terminal import merge_columns
-from .utils import human_formatter, json_formatter
+from .utils import get_month_abbr_len, human_formatter, json_formatter
 
 logger = logging.getLogger("khal")
 
@@ -98,8 +98,8 @@ def calendar(
     env=None,
 ):
     term_width, _ = get_terminal_size()
-    lwidth = 27 if conf["locale"]["weeknumbers"] == "right" else 25
-    rwidth = term_width - lwidth - 4
+    lwidth = get_month_abbr_len() + 7 * 3 + (2 if weeknumber == "right" else 0)
+    rwidth = max(0, term_width - lwidth - 4)
 
     try:
         start, end = start_end_from_daterange(
