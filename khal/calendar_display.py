@@ -27,7 +27,7 @@ from click import style
 
 from .khalendar import CalendarCollection
 from .terminal import colored
-from .utils import get_month_abbr_len
+from .utils import day_color_capacity, get_month_abbr_len
 
 setlocale(LC_ALL, "")
 
@@ -91,7 +91,9 @@ def str_highlight_day(
     if color == "":
         dcolors = get_color_list(calendars, default_color, collection)
         if len(dcolors) > 1:
-            if multiple == "" or (multiple_on_overflow and len(dcolors) == 2):
+            if multiple == "" or (
+                multiple_on_overflow and len(dcolors) <= day_color_capacity(day, hmethod)
+            ):
                 if hmethod == "foreground" or hmethod == "fg":
                     return colored(
                         dstr[:1], fg=dcolors[0], bold_for_light_color=bold_for_light_color

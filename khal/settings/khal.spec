@@ -316,10 +316,9 @@ color = color(default='')
 # explicit color or use calendars' colors when set to ''
 multiple = color(default='')
 
-# When `multiple` is set to a specific color, setting this to *True* will
-# cause khal to use that color only for days with events from 3 or more
-# calendars (hence preserving the two-color-highlight for days where all
-# calendar colors can be displayed)
+# Set this to *True* to use the `multiple` color only when the day cannot
+# display all calendar colors. Single-digit days can show one foreground
+# color. Two-digit days and background highlighting can show two colors.
 multiple_on_overflow = boolean(default=False)
 
 # Default color for calendars without color -- when set to '' it

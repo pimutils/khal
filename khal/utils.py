@@ -113,6 +113,11 @@ def get_weekday_occurrence(day: dt.date) -> tuple[int, int]:
     return day.weekday(), xthday
 
 
+def day_color_capacity(day: dt.date, method: str | None) -> int:
+    """A space can show a background color but not a foreground color."""
+    return 1 if day.day < 10 and method in ("fg", "foreground") else 2
+
+
 def get_month_abbr_len() -> int:
     """Calculate the number of characters we need to display the month
     abbreviated name. It depends on the locale.

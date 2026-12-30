@@ -13,6 +13,8 @@ unreleased
 * FIX search matches text across folded lines in iCalendar files
 * FIX align weekday headings in ikhal for locales with single-letter weekday
   abbreviations, such as Hungarian
+* FIX use the configured ``multiple`` color for single-digit days with two
+  foreground colors when ``multiple_on_overflow`` is enabled in khal and ikhal
 * FIX place ``monthdisplay`` in the ``[view]`` section of the sample configuration
 * FIX ``khal import --format``/``-f`` was accepted and then ignored, always
   falling back to ``view.event_format``
