@@ -35,6 +35,7 @@ from collections.abc import Iterable
 
 from khal.custom_types import CalendarConfiguration, EventCreationTypes, LocaleConfiguration
 from khal.icalendar import new_vevent
+from khal.utils import day_color_capacity
 
 from . import backend
 from .event import Event
@@ -424,8 +425,12 @@ class CalendarCollection:
             return "highlight_days_color"
         if len(calendars) == 1:
             return "calendar " + calendars[0]
-        if self.multiple != "" and not (self.multiple_on_overflow and len(calendars) == 2):
-            return "highlight_days_multiple"
+        if self.multiple != "":
+            if not self.multiple_on_overflow or len(calendars) > 2:
+                return "highlight_days_multiple"
+            colors = {self._calendars[name]["color"] or self.default_color for name in calendars}
+            if len(colors) > day_color_capacity(day, self.hmethod):
+                return "highlight_days_multiple"
         return ("calendar " + calendars[0], "calendar " + calendars[1])
 
     def get_styles(self, date: dt.date, focus: bool) -> str | tuple[str, str] | None:

@@ -9,6 +9,7 @@ from khal.calendar_display import (
     get_calendar_color,
     get_color_list,
     getweeknumber,
+    str_highlight_day,
     str_week,
     vertical_month,
 )
@@ -100,6 +101,54 @@ def test_get_color_list():
 
     testList3 = get_color_list(exampleCalendarList, "light_blue", exampleCollection4)
     assert testList3[0] == "dark red"
+
+
+@pytest.mark.parametrize(
+    ("day", "method", "second_color", "overflow"),
+    [
+        (1, "fg", "dark blue", True),
+        (9, "foreground", "dark blue", True),
+        (10, "fg", "dark blue", False),
+        (1, "bg", "dark blue", False),
+        (1, "fg", "dark red", False),
+        (1, "fg", "", False),
+    ],
+)
+def test_single_digit_highlight_overflow(
+    coll_vdirs, monkeypatch, day, method, second_color, overflow
+):
+    collection, _ = coll_vdirs
+    calendars = list(collection._calendars)[:2]
+    collection._calendars[calendars[0]]["color"] = "dark red"
+    collection._calendars[calendars[1]]["color"] = second_color
+    collection.default_color = "dark red"
+    collection.hmethod = method
+    collection.multiple = "dark green"
+    collection.multiple_on_overflow = True
+    monkeypatch.setattr(collection, "get_calendars_on", lambda _: calendars)
+    date = dt.date(2024, 6, day)
+
+    rendered = str_highlight_day(
+        date,
+        calendars,
+        method,
+        collection.default_color,
+        collection.multiple,
+        True,
+        "",
+        True,
+        collection,
+    )
+    styles = collection.get_day_styles(date, False)
+    if overflow:
+        assert rendered == f"\x1b[32m{day:2}\x1b[0m"
+        assert styles == "highlight_days_multiple"
+    else:
+        if second_color == "dark blue":
+            assert rendered.count("\x1b[0m") == 2
+        else:
+            assert rendered == f"\x1b[31m{day:2}\x1b[0m"
+        assert styles == tuple(f"calendar {name}" for name in calendars)
 
 
 example1 = [
