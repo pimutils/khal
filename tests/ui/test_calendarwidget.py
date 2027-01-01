@@ -120,3 +120,49 @@ def test_set_focus_far_past():
     )
     frame.set_focus_date(future_date)
     assert frame.focus_date == future_date
+
+
+def _focused_dates(frame):
+    """return the dates whose Date widget currently carries the focus style"""
+    focused = set()
+    for row in frame.walker:
+        for column in range(1, 8):
+            date_widget = row[column]
+            if (date_widget.halves[0].attr_map.get(None) or "").endswith("focus"):
+                focused.add(date_widget.date)
+    return focused
+
+
+@freeze_time("2016-04-10")
+def test_mouse_wheel_scroll_unhighlights_previous_date():
+    """#1415: scrolling with the mouse wheel must move the focus highlight
+    instead of leaving a trail of highlighted dates behind."""
+    changes = []
+    frame = CalendarWidget(
+        on_date_change=changes.append,
+        keybindings=keybindings,
+        on_press=on_press,
+        weeknumbers="right",
+    )
+    frame.render((30, 12), focus=True)
+    today = dt.date.today()
+    assert _focused_dates(frame) == {today}
+
+    # urwid delivers wheel notches as mouse press events with button 5 (down)
+    frame.box.mouse_event((30, 11), "mouse press", 5, 5, 2, True)
+    frame.render((30, 12), focus=True)
+    assert frame.focus_date == today + dt.timedelta(days=7)
+    assert changes[-1] == frame.focus_date
+    assert _focused_dates(frame) == {frame.focus_date}
+
+    # scrolling further down keeps exactly one date highlighted
+    frame.box.mouse_event((30, 11), "mouse press", 5, 5, 2, True)
+    frame.render((30, 12), focus=True)
+    assert frame.focus_date == today + dt.timedelta(days=14)
+    assert _focused_dates(frame) == {frame.focus_date}
+
+    # and scrolling back up (button 4) does not leave the old date highlighted
+    frame.box.mouse_event((30, 11), "mouse press", 4, 5, 2, True)
+    frame.render((30, 12), focus=True)
+    assert frame.focus_date == today + dt.timedelta(days=7)
+    assert _focused_dates(frame) == {frame.focus_date}
