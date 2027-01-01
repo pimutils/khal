@@ -265,12 +265,16 @@ class CListBox(urwid.ListBox):
 
         return super().render(size, focus)
 
-    def mouse_event(self, *args):
-        _size, event, button, _col, _row, _focus = args
-
-        if event == "mouse press" and button == 1:
-            self.focus.focus.set_styles(self.focus.get_styles(self.body.focus_date, False))
-        return super().mouse_event(*args)
+    def change_focus(self, *args, **kwargs):
+        # Un-highlight the date that had the focus before urwid moves the focus
+        # to another week row.  Keyboard navigation already does this in
+        # DateCColumns.keypress, but mouse wheel scrolling (and clicks) go
+        # straight through ListBox.change_focus, which would otherwise leave
+        # the previously selected date highlighted (#1415).
+        focus = self.focus
+        if focus is not None:
+            focus.focus.set_styles(focus.get_styles(self.body.focus_date, False))
+        return super().change_focus(*args, **kwargs)
 
     def _date(self, row: int, column: int) -> dt.date:
         """return the date at row `row` and  column `column`"""
